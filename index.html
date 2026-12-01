@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>正多邊形內角與外角互動探索 | Matheorems</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter 與 JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 自訂捲軸與微調樣式 */
+    body {
+      background-color: #090b10;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.25rem;
+      line-height: 1.15;
+    }
+    .math-frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.35rem 0.15rem;
+    }
+    .math-frac > span:last-child {
+      padding: 0.15rem 0.35rem 0;
+    }
+    /* 隱藏全螢幕時的捲軸干擾 */
+    :fullscreen .hide-in-fs {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- 頂部導覽與主模式切換列 -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-slate-800/80 px-3 sm:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 品牌與標題 -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-500 via-emerald-400 to-rose-500 p-[1.5px] shadow-lg shadow-sky-500/20">
+          <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center font-mono font-bold text-sm text-cyan-300">
+            θ<sub class="text-[10px]">n</sub>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">正多邊形內角與外角互動探索</h1>
+            <span class="hidden md:inline-block text-xs font-mono px-2 py-0.5 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">matheorems</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-400">從三角形到正二十四邊形：幾何分割、外角和與極限逼近</p>
+        </div>
+      </div>
+
+      <!-- 探索模式切換膠囊按鈕 -->
+      <nav aria-label="探索模式切換" class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        <button id="mode-matheorems" onclick="setMode('matheorems')" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm">
+          ✨ 同底堆疊
+        </button>
+        <button id="mode-interior" onclick="setMode('interior')" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+          📐 內角與分割
+        </button>
+        <button id="mode-exterior" onclick="setMode('exterior')" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+          🐢 外角與轉角和
+        </button>
+        <button id="mode-concentric" onclick="setMode('concentric')" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800">
+          ⭕ 同心逼近圓
+        </button>
+      </nav>
+
+      <!-- 全螢幕與快速重設 -->
+      <div class="flex items-center gap-2">
+        <button id="btn-audio-header" onclick="toggleAudio()" title="開啟或靜音幾何複節奏音效" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+          <span id="header-audio-icon">🔇</span>
+          <span id="header-audio-text">開啟聲響</span>
+        </button>
+        <button id="btn-fullscreen" onclick="toggleFullscreen()" title="全螢幕課堂投影" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+          <span class="hidden sm:inline">全螢幕投影</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要互動區：左側（上方）動態幾何畫布 + 右側（下方）控制與數據儀表板 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- 左側 7 欄：互動 Canvas 視覺區與底部播放控制列 -->
+    <section class="lg:col-span-7 flex flex-col gap-3">
+      <div id="canvas-wrapper" class="relative w-full aspect-[4/4.3] sm:aspect-[16/15] max-h-[72vh] rounded-2xl overflow-hidden bg-[#07090e] border border-slate-800/90 shadow-2xl shadow-black/60">
+        <!-- 主繪圖畫布 -->
+        <canvas id="geoCanvas" class="w-full h-full block"></canvas>
+
+        <!-- 左上角狀態標籤 -->
+        <div class="absolute top-3 left-3 pointer-events-none flex flex-wrap items-center gap-2">
+          <span id="canvas-badge" class="px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700/80 text-xs font-medium text-cyan-300 backdrop-blur">
+            同底邊堆疊模式（n = 3 ～ 16）
+          </span>
+          <span id="turtle-status-badge" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-xs font-medium text-amber-200 backdrop-blur">
+            已累積轉角：0° / 360°
+          </span>
+        </div>
+
+        <!-- 左中上方微型即時聲波指示器與觸發音符提示 -->
+        <div id="audio-hud" class="absolute top-12 left-3 pointer-events-none flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-950/75 border border-slate-800/80 backdrop-blur transition-opacity">
+          <div id="visualizer-bars" class="flex items-end gap-[2px] h-3.5 w-6">
+            <span class="w-1 bg-cyan-400/60 rounded-t transition-all duration-75" style="height: 25%"></span>
+            <span class="w-1 bg-emerald-400/60 rounded-t transition-all duration-75" style="height: 45%"></span>
+            <span class="w-1 bg-amber-400/60 rounded-t transition-all duration-75" style="height: 30%"></span>
+            <span class="w-1 bg-rose-400/60 rounded-t transition-all duration-75" style="height: 20%"></span>
+          </div>
+          <span id="audio-hud-text" class="text-[11px] font-mono text-slate-400">音效待機中（點擊上方開啟聲響）</span>
+        </div>
+
+        <!-- 右上角快速切換疊加選項 -->
+        <div class="absolute top-3 right-3 flex items-center gap-1.5">
+          <button id="btn-toggle-all" onclick="cycleDisplayScope()" class="px-2.5 py-1 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition backdrop-blur">
+            顯示全體 (3~16)
+          </button>
+        </div>
+
+        <!-- 畫布底部公式浮水印（重現 matheorems 視覺精髓） -->
+        <div class="absolute bottom-3 inset-x-3 pointer-events-none flex justify-center">
+          <div id="canvas-formula-overlay" class="px-4 py-1.5 rounded-xl bg-slate-950/75 border border-slate-800/80 backdrop-blur text-sm sm:text-base text-slate-200 font-serif tracking-wide shadow-lg">
+            <!-- 由 JS 動態更新公式 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 動畫播放與進度控制列 -->
+      <div class="glass-panel rounded-2xl p-3 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2">
+            <button id="btn-play-pause" onclick="togglePlay()" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition shadow-md shadow-cyan-500/20">
+              <span id="play-icon">⏸</span>
+              <span id="play-text">暫停動畫</span>
+            </button>
+            <button onclick="stepAnimation(-0.08)" title="倒退一步" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-mono transition">
+              ◀ 單步
+            </button>
+            <button onclick="stepAnimation(0.08)" title="前進一步" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-mono transition">
+              單步 ▶
+            </button>
+            <button onclick="resetAnimation()" title="從起點重新播放" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs transition">
+              ↺ 重播
+            </button>
+          </div>
+
+          <!-- 動畫循環進度條 -->
+          <div class="flex-1 min-w-[160px] flex items-center gap-2.5">
+            <span class="text-[11px] text-slate-400 shrink-0">進度</span>
+            <input id="progress-slider" type="range" min="0" max="1000" value="0" oninput="onScrub(this.value)" class="w-full accent-cyan-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg" />
+          </div>
+        </div>
+
+        <!-- 無段變速滑桿列 -->
+        <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-medium text-slate-300">⚡ 速度無段微調</span>
+            <span id="speed-readout" class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              1.00×（8.0 秒/圈）
+            </span>
+          </div>
+          <div class="flex-1 min-w-[170px] flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-500">0.2×</span>
+            <input id="speed-slider" type="range" min="0.2" max="3.0" step="0.05" value="1.0" oninput="setSpeed(this.value)" aria-label="無段速度滑桿" class="w-full accent-cyan-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg" />
+            <span class="text-[10px] font-mono text-slate-500">3.0×</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="setSpeed(0.5)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300 border border-slate-700 transition">0.5×</button>
+            <button onclick="setSpeed(1.0)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300 border border-slate-700 transition">1.0×</button>
+            <button onclick="setSpeed(1.5)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300 border border-slate-700 transition">1.5×</button>
+            <button onclick="setSpeed(2.0)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-300 border border-slate-700 transition">2.0×</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 全新：Polyrhythm 幾何聲響與多邊形合奏控制台 -->
+      <div class="glass-panel rounded-2xl p-3.5 border border-cyan-500/25 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-audio-main" onclick="toggleAudio()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span id="main-audio-icon">🔇</span>
+              <span id="main-audio-text">開啟幾何音效</span>
+            </button>
+            <span class="text-xs font-semibold text-slate-300">多邊形合奏與音高對照</span>
+          </div>
+
+          <!-- 音量滑桿 -->
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] text-slate-400">音量</span>
+            <input id="volume-slider" type="range" min="0" max="100" value="65" oninput="setVolume(this.value)" class="w-20 sm:w-24 accent-cyan-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg" />
+            <span id="volume-label" class="text-[11px] font-mono text-slate-400 w-8 text-right">65%</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <!-- 合奏編制切換：全體 / 自訂多選 / 單一 -->
+          <div class="flex flex-col gap-1">
+            <label class="text-[11px] text-slate-400">合奏編制（每圈敲 n 下）</label>
+            <div class="grid grid-cols-3 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+              <button id="scope-all" onclick="setAudioScope('all')" class="px-1.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-medium transition text-[11px]">
+                全體合奏
+              </button>
+              <button id="scope-ensemble" onclick="setAudioScope('ensemble')" class="px-1.5 py-1 rounded-lg text-slate-400 hover:text-white transition text-[11px]">
+                自訂合奏
+              </button>
+              <button id="scope-solo" onclick="setAudioScope('solo')" class="px-1.5 py-1 rounded-lg text-slate-400 hover:text-white transition text-[11px]">
+                單一聚焦
+              </button>
+            </div>
+          </div>
+
+          <!-- 音高映射規則 -->
+          <div class="flex flex-col gap-1">
+            <label for="pitch-mode-select" class="text-[11px] text-slate-400">音高對應規律</label>
+            <select id="pitch-mode-select" onchange="setPitchMode(this.value)" class="bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-cyan-500">
+              <option value="pentatonic" selected>五聲音階和聲（C大調）</option>
+              <option value="harmonic">自然泛音列（基頻 × (n−2)）</option>
+              <option value="angle">內角角度映射（60°～180°）</option>
+            </select>
+          </div>
+
+          <!-- 合成器音色 -->
+          <div class="flex flex-col gap-1">
+            <label for="timbre-select" class="text-[11px] text-slate-400">合成器音色</label>
+            <select id="timbre-select" onchange="setTimbre(this.value)" class="bg-slate-900 border border-slate-700 text-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-cyan-500">
+              <option value="piano" selected>柔和電鋼琴 Warm Piano</option>
+              <option value="marimba">水晶馬林巴 Marimba</option>
+              <option value="pluck">合成撥弦 Pluck</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 兩種以上多邊形合奏工作區（自訂多選、隨機組合、和諧預設與 LCM 節奏分析） -->
+        <div class="rounded-xl bg-slate-900/85 border border-slate-800 p-2.5 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="ensemble-summary-text" class="text-xs text-slate-200 font-medium">
+              <!-- JS 動態更新已選合奏名單與最小公倍數 LCM -->
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="randomizeEnsemble(2)" class="px-2 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-[11px] font-medium transition">
+                🎲 隨機 2 種
+              </button>
+              <button onclick="randomizeEnsemble(3)" class="px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-400/40 text-[11px] font-medium transition">
+                🎲 隨機 3 種
+              </button>
+              <button onclick="randomizeEnsemble(4)" class="px-2 py-1 rounded-lg bg-pink-500/20 hover:bg-pink-500/30 text-pink-200 border border-pink-400/40 text-[11px] font-medium transition">
+                🎲 隨機 4 種
+              </button>
+            </div>
+          </div>
+
+          <!-- 經典和諧 vs. 交錯對比預設 -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-800/80">
+            <span class="text-[11px] text-slate-400 mr-0.5">和諧實驗預設：</span>
+            <button onclick="applyEnsemblePreset([3, 4])" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-cyan-500/20 hover:text-cyan-200 border border-slate-700 text-[11px] text-slate-300 transition">
+              3 : 4 四三拍
+            </button>
+            <button onclick="applyEnsemblePreset([3, 6, 12])" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-200 border border-slate-700 text-[11px] text-slate-300 transition">
+              3 : 6 : 12 倍數和諧
+            </button>
+            <button onclick="applyEnsemblePreset([4, 6, 8])" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-200 border border-slate-700 text-[11px] text-slate-300 transition">
+              4 : 6 : 8 偶數齊奏
+            </button>
+            <button onclick="applyEnsemblePreset([3, 4, 5])" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-amber-500/20 hover:text-amber-200 border border-slate-700 text-[11px] text-slate-300 transition">
+              3 : 4 : 5 畢氏三元
+            </button>
+            <button onclick="applyEnsemblePreset([5, 7])" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-rose-500/20 hover:text-rose-200 border border-slate-700 text-[11px] text-slate-300 transition">
+              5 : 7 質數交錯
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側 5 欄：邊數控制器、數學公式儀表板、互動圖例 -->
+    <aside class="lg:col-span-5 flex flex-col gap-3">
+
+      <!-- 1. 邊數 n 精準選擇器 -->
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2">
+            <span id="active-color-dot" class="w-3.5 h-3.5 rounded-full inline-block shadow"></span>
+            <h2 class="text-sm sm:text-base font-bold text-white">
+              目前焦點：<span id="polygon-title-zh" class="text-cyan-300">正六邊形</span>
+              <span id="polygon-title-en" class="text-xs font-mono text-slate-400 ml-1">Hexagon (n = 6)</span>
+            </h2>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+            <input id="extend-24-toggle" type="checkbox" onchange="toggleExtend24(this.checked)" class="rounded accent-cyan-500" />
+            <span>擴充至 n = 24</span>
+          </label>
+        </div>
+
+        <!-- 邊數增減按鈕與滑桿 -->
+        <div class="flex items-center gap-2.5">
+          <button onclick="changeN(-1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-lg font-bold text-white flex items-center justify-center transition">
+            −
+          </button>
+          <div class="flex-1 flex flex-col">
+            <input id="n-slider" type="range" min="3" max="16" value="6" oninput="selectN(parseInt(this.value))" class="w-full accent-cyan-400 cursor-pointer h-2 bg-slate-800 rounded-lg" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
+              <span>n = 3</span>
+              <span id="slider-mid-label">n = 10</span>
+              <span id="slider-max-label">n = 16</span>
+            </div>
+          </div>
+          <button onclick="changeN(1)" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-lg font-bold text-white flex items-center justify-center transition">
+            +
+          </button>
+        </div>
+
+        <!-- 情境專屬子控制項（依模式動態顯示） -->
+        <div id="mode-subcontrols" class="mt-3 pt-3 border-t border-slate-800/80 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+          <!-- 由 JS 動態填入說明與按鈕 -->
+        </div>
+      </div>
+
+      <!-- 2. 即時幾何公式與數據儀表板（純標準數學排版，無 * 或 / 程式碼符號） -->
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">即時幾何性質與公式推導</h3>
+          <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            內角 + 外角 = 180°
+          </span>
+        </div>
+
+        <!-- 四格核心數據卡片 -->
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
+            <div class="text-[11px] text-slate-400">分割三角形個數 (n − 2)</div>
+            <div id="stat-triangles" class="text-lg sm:text-xl font-bold text-sky-300 font-mono mt-0.5">4 個</div>
+            <div id="stat-diagonals" class="text-[11px] text-slate-500 mt-0.5">單頂點對角線：3 條</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
+            <div class="text-[11px] text-slate-400">內角總和 (n − 2) × 180°</div>
+            <div id="stat-interior-sum" class="text-lg sm:text-xl font-bold text-emerald-300 font-mono mt-0.5">720°</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">外角總和恆為 360°</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-cyan-500/30 p-2.5">
+            <div class="text-[11px] text-cyan-300/90">單一內角 (θ<sub>n</sub>)</div>
+            <div id="stat-interior-one" class="text-lg sm:text-xl font-bold text-cyan-300 font-mono mt-0.5">120°</div>
+            <div id="stat-interior-frac" class="text-[11px] text-slate-400 mt-0.5">4 × 180° ÷ 6</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/90 border border-amber-500/30 p-2.5">
+            <div class="text-[11px] text-amber-300/90">單一外角 (360° ÷ n)</div>
+            <div id="stat-exterior-one" class="text-lg sm:text-xl font-bold text-amber-300 font-mono mt-0.5">60°</div>
+            <div id="stat-supplement" class="text-[11px] text-slate-400 mt-0.5">120° + 60° = 180°</div>
+          </div>
+        </div>
+
+        <!-- 標準分數線公式區 -->
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800/90 p-3 text-center">
+          <div id="formula-box-detail" class="text-sm sm:text-base text-slate-200 flex flex-wrap items-center justify-center gap-1">
+            <!-- JS 動態更新分數線公式 -->
+          </div>
+          <p id="limit-hint" class="text-xs text-slate-400 mt-2 leading-relaxed">
+            💡 觀察趨勢：當邊數 n 越來越大時，單一內角逐步逼近 180°，單一外角趨近 0°，多邊形外框越來越接近圓形。
+          </p>
+        </div>
+      </div>
+
+      <!-- 3. 互動圖例（重現影片兩欄色碼對照表） -->
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-2.5">
+          <h3 id="legend-header-title" class="text-xs font-semibold uppercase tracking-wider text-slate-400">正多邊形圖例與音高對照（點擊試聽）</h3>
+          <div class="flex items-center gap-2">
+            <button onclick="setAudioScope('ensemble')" class="text-xs text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
+              切換多選合奏
+            </button>
+            <span class="text-slate-700">|</span>
+            <button onclick="resetToAllOverview()" class="text-xs text-cyan-400 hover:text-cyan-300 underline underline-offset-2">
+              檢視全體堆疊
+            </button>
+          </div>
+        </div>
+        <div id="legend-grid" class="grid grid-cols-2 gap-1.5 max-h-[260px] overflow-y-auto pr-1">
+          <!-- 由 JS 動態生成 3 ~ 16 (或 24) 項目 -->
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- 頁尾製作資訊（含教師彩蛋入口） -->
+  <footer class="mt-auto border-t border-slate-800/80 bg-slate-950/90 py-3 px-4 text-center text-xs text-slate-400">
+    <p>
+      設計與製作：新北市林口國中
+      <button id="teacher-easter-trigger" onclick="openTeacherAuthModal()" class="text-slate-300 hover:text-cyan-300 font-medium underline decoration-dotted underline-offset-4 transition cursor-pointer">
+        李政憲
+      </button>老師
+      <span class="mx-2 text-slate-700">|</span>
+      <span>幾何視覺化與互動教學實驗室</span>
+    </p>
+  </footer>
+
+  <!-- 隱藏彩蛋 1：教師密碼驗證彈窗 -->
+  <div id="teacher-auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span>🔐</span> 教師演示控制台驗證
+        </h3>
+        <button onclick="closeTeacherAuthModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">請輸入教師通行碼以開啟課堂快速跳轉與隨堂快問快答投影面板：</p>
+      <input id="teacher-pass-input" type="password" placeholder="請輸入通行碼" onkeydown="if(event.key==='Enter') verifyTeacherPass()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-cyan-400 mb-2" />
+      <p id="teacher-auth-error" class="text-xs text-rose-400 hidden mb-2">通行碼不正確，請再試一次。</p>
+      <div class="flex justify-end gap-2 mt-3">
+        <button onclick="closeTeacherAuthModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs hover:bg-slate-700">取消</button>
+        <button onclick="verifyTeacherPass()" class="px-4 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400">解鎖進入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隱藏彩蛋 2：教師演示快速跳轉與隨堂快問快答投影面板 -->
+  <div id="teacher-dashboard-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <div>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">TEACHER CONSOLE · LKJH</span>
+          <h3 class="text-lg font-bold text-white mt-1">林口國中課堂演示與隨堂快問快答面板</h3>
+        </div>
+        <button onclick="closeTeacherDashboard()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm">關閉 ✕</button>
+      </div>
+
+      <!-- 一鍵教學情境跳轉 -->
+      <div class="mb-5">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">🚀 課堂教學步驟一鍵切換</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="teacherJump('matheorems', 6, true)" class="p-3 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-left transition">
+            <div class="text-sm font-bold text-cyan-300">1. 視覺暖身：Matheorems 律動</div>
+            <div class="text-xs text-slate-400 mt-0.5">展示 n = 3～16 同底堆疊與同步掃描光束</div>
+          </button>
+          <button onclick="teacherJump('interior', 5, false)" class="p-3 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-left transition">
+            <div class="text-sm font-bold text-emerald-300">2. 內角推導：正五邊形切割</div>
+            <div class="text-xs text-slate-400 mt-0.5">單頂點 2 條對角線切成 3 個三角形（540°）</div>
+          </button>
+          <button onclick="teacherJump('exterior', 6, false)" class="p-3 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-left transition">
+            <div class="text-sm font-bold text-amber-300">3. 外角和證明：小烏龜繞正六邊形</div>
+            <div class="text-xs text-slate-400 mt-0.5">轉角累積 6 × 60° = 360° 匯聚成周角圓盤</div>
+          </button>
+          <button onclick="teacherJump('concentric', 24, true)" class="p-3 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-left transition">
+            <div class="text-sm font-bold text-rose-300">4. 極限延伸：正二十四邊形逼近圓</div>
+            <div class="text-xs text-slate-400 mt-0.5">同心圓模式下觀察內角 165° 逼近 180°</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 隨堂快問快答投影題庫 -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">🎯 隨堂快問快答（點擊揭曉答案）</h4>
+          <button onclick="nextQuizQuestion()" class="text-xs px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30">
+            換下一題 ↻
+          </button>
+        </div>
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4">
+          <div id="quiz-q-title" class="text-base sm:text-lg font-bold text-white leading-snug mb-3">
+            題目載入中...
+          </div>
+          <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3"></div>
+          <div id="quiz-explanation" class="hidden p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs sm:text-sm text-emerald-200 leading-relaxed"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 核心互動邏輯腳本 -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. 資料定義：正多邊形中英文名稱與冷暖漸層色票（精準還原並延伸至 n=24）
+     * =========================================================================
+     */
+    const POLYGON_DATA = {
+      3:  { zh: '正三角形',     en: 'Triangle',       color: '#38bdf8' }, // 亮天藍
+      4:  { zh: '正方形',       en: 'Quadrilateral',  color: '#22d3ee' }, // 青藍
+      5:  { zh: '正五邊形',     en: 'Pentagon',       color: '#2dd4bf' }, // 藍綠
+      6:  { zh: '正六邊形',     en: 'Hexagon',        color: '#34d399' }, // 翠綠
+      7:  { zh: '正七邊形',     en: 'Heptagon',       color: '#4ade80' }, // 草綠
+      8:  { zh: '正八邊形',     en: 'Octagon',        color: '#a3e635' }, // 萊姆綠
+      9:  { zh: '正九邊形',     en: 'Nonagon',        color: '#d9f99d' }, // 嫩黃綠
+      10: { zh: '正十邊形',     en: 'Decagon',        color: '#facc15' }, // 金黃
+      11: { zh: '正十一邊形',   en: 'Hendecagon',     color: '#fbbf24' }, // 琥珀黃
+      12: { zh: '正十二邊形',   en: 'Dodecagon',      color: '#fb923c' }, // 亮橘
+      13: { zh: '正十三邊形',   en: 'Tridecagon',     color: '#f97316' }, // 橙紅
+      14: { zh: '正十四邊形',   en: 'Tetradecagon',   color: '#f43f5e' }, // 玫紅
+      15: { zh: '正十五邊形',   en: 'Pentadecagon',   color: '#ef4444' }, // 鮮紅
+      16: { zh: '正十六邊形',   en: 'Hexadecagon',    color: '#dc2626' }, // 深紅
+      17: { zh: '正十七邊形',   en: 'Heptadecagon',   color: '#e11d48' },
+      18: { zh: '正十八邊形',   en: 'Octadecagon',    color: '#db2777' },
+      19: { zh: '正十九邊形',   en: 'Enneadecagon',   color: '#c026d3' },
+      20: { zh: '正二十邊形',   en: 'Icosagon',       color: '#a855f7' },
+      21: { zh: '正二十一邊形', en: 'Icosihenagon',   color: '#8b5cf6' },
+      22: { zh: '正二十二邊形', en: 'Icosidigon',     color: '#6366f1' },
+      23: { zh: '正二十三邊形', en: 'Icositrigon',    color: '#3b82f6' },
+      24: { zh: '正二十四邊形', en: 'Icositetragon',  color: '#06b6d4' },
+    };
+
+    // 隨堂快問快答題庫
+    const QUIZ_BANK = [
+      {
+        q: '若一個正多邊形的每一個外角都是 40°，請問它是正幾邊形？',
+        options: ['A. 正八邊形', 'B. 正九邊形', 'C. 正十邊形', 'D. 正十二邊形'],
+        ansIdx: 1,
+        exp: '解析：所有凸多邊形的外角和恆為 360°。360° ÷ 40° = 9，因此為正九邊形（Nonagon）！'
+      },
+      {
+        q: '從正十二邊形的「一個頂點」出發，最多可以畫出幾條對角線？分割成幾個三角形？',
+        options: ['A. 9 條對角線，10 個三角形', 'B. 10 條對角線，11 個三角形', 'C. 12 條對角線，10 個三角形', 'D. 9 條對角線，11 個三角形'],
+        ansIdx: 0,
+        exp: '解析：單一頂點扣除自己與相鄰兩頂點，可畫 (12 − 3) = 9 條對角線，將圖形分割為 (12 − 2) = 10 個三角形。'
+      },
+      {
+        q: '正十邊形的一個內角是幾度？它與一個外角相加等於多少度？',
+        options: ['A. 內角 140°，相加 180°', 'B. 內角 144°，相加 180°', 'C. 內角 150°，相加 360°', 'D. 內角 135°，相加 180°'],
+        ansIdx: 1,
+        exp: '解析：正十邊形外角 = 360° ÷ 10 = 36°，內角 = 180° − 36° = 144°，兩者互為平角（180°）。'
+      },
+      {
+        q: '當正 n 邊形的邊數 n 從 3 不斷增加到 24 甚至 1000 時，下列哪個敘述「錯誤」？',
+        options: ['A. 單一內角越來越接近 180°', 'B. 單一外角越來越接近 0°', 'C. 外角總和會越來越大', 'D. 多邊形輪廓越來越接近圓形'],
+        ansIdx: 2,
+        exp: '解析：無論邊數 n 為多少，凸多邊形的外角總和永遠固定為 360°（小烏龜繞一圈轉一圈），不會隨邊數變大！'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. 應用程式狀態管理
+     * =========================================================================
+     */
+    const state = {
+      mode: 'matheorems', // 'matheorems' | 'interior' | 'exterior' | 'concentric'
+      selectedN: 6,
+      ensembleSet: new Set([3, 4, 6]), // 自訂多選合奏集合（至少保留 2 個多邊形）
+      maxN: 16,
+      showAll: true,
+      isPlaying: true,
+      progress: 0,        // 0 ~ 1 循環進度
+      prevProgress: 0,    // 上一影格進度（用於精準偵測頂點跨越）
+      speed: 1.0,
+      lastTimestamp: 0,
+      // 子模式細節選項
+      showRays: true,     // matheorems 模式下的扇形掃描光束
+      showTurtle: true,   // exterior 模式下的小烏龜與周角匯聚圓盤
+      showCircumcircle: true, // concentric 模式下的外接參考圓
+      quizIndex: 0,
+      // 聲響與 Polyrhythm 狀態
+      audioEnabled: false,
+      audioScope: 'all',      // 'all' | 'ensemble' | 'solo'
+      pitchMode: 'pentatonic', // 'pentatonic' | 'harmonic' | 'angle'
+      timbre: 'piano',        // 'piano' | 'marimba' | 'pluck'
+      volume: 0.65,
+      ripples: [],            // 頂點聲波光環陣列 { x, y, color, born, maxR }
+      vizEnergy: 0            // 聲波指示器能量值 (0~1)
+    };
+
+    const canvas = document.getElementById('geoCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // 判斷某個 n 在目前編制下是否屬於活躍（顯示並發聲）的多邊形
+    function isPolygonActiveInScope(n) {
+      if (state.mode === 'interior' || state.mode === 'exterior') {
+        return n === state.selectedN;
+      }
+      if (state.audioScope === 'ensemble') {
+        return state.ensembleSet.has(n);
+      }
+      if (state.audioScope === 'solo' || !state.showAll) {
+        return n === state.selectedN;
+      }
+      return true;
+    }
+
+    // 最大公因數與最小公倍數（用於計算合奏節奏週期重疊點）
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+    function lcm(a, b) {
+      return (a * b) / gcd(a, b);
+    }
+    function getEnsembleLCM(arr) {
+      if (!arr || arr.length === 0) return 1;
+      return arr.reduce((acc, val) => lcm(acc, val), arr[0]);
+    }
+
+    /**
+     * =========================================================================
+     * 2.5 Web Audio API 幾何聲響與音高對照引擎 (Polyrhythm Synthesizer)
+     * =========================================================================
+     */
+    let audioCtx = null;
+    let masterGain = null;
+
+    // C 大調五聲音階（C3 ~ D6，22 個音階依序對應 n = 3 ~ 24）
+    const PENTATONIC_SCALE = [
+      { note: 'C3', freq: 130.81 },
+      { note: 'D3', freq: 146.83 },
+      { note: 'E3', freq: 164.81 },
+      { note: 'G3', freq: 196.00 },
+      { note: 'A3', freq: 220.00 },
+      { note: 'C4', freq: 261.63 },
+      { note: 'D4', freq: 293.66 },
+      { note: 'E4', freq: 329.63 },
+      { note: 'G4', freq: 392.00 },
+      { note: 'A4', freq: 440.00 },
+      { note: 'C5', freq: 523.25 },
+      { note: 'D5', freq: 587.33 },
+      { note: 'E5', freq: 659.25 },
+      { note: 'G5', freq: 783.99 },
+      { note: 'A5', freq: 880.00 },
+      { note: 'C6', freq: 1046.50 },
+      { note: 'D6', freq: 1174.66 },
+      { note: 'E6', freq: 1318.51 },
+      { note: 'G6', freq: 1567.98 },
+      { note: 'A6', freq: 1760.00 },
+      { note: 'C7', freq: 2093.00 },
+      { note: 'D7', freq: 2349.32 }
+    ];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return false;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = state.volume;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return true;
+    }
+
+    // 根據邊數 n 與目前音高規則取得對應頻率 (Hz) 與顯示標籤
+    function getPolygonPitchInfo(n) {
+      if (state.pitchMode === 'pentatonic') {
+        const idx = Math.min(Math.max(0, n - 3), PENTATONIC_SCALE.length - 1);
+        const item = PENTATONIC_SCALE[idx];
+        return { freq: item.freq, label: `${item.note} · ${Math.round(item.freq)}Hz` };
+      } else if (state.pitchMode === 'harmonic') {
+        // 基頻 110Hz (A2) × (n - 2)，從基音 110Hz, 220Hz, 330Hz... 向上展開自然泛音列
+        const harmonicOrder = n - 2;
+        const freq = 110 * harmonicOrder;
+        return { freq, label: `第${harmonicOrder}泛音 · ${Math.round(freq)}Hz` };
+      } else {
+        // 內角角度映射：60° (C4 = 261.63Hz) 線性映射至 180° (C5 = 523.25Hz)
+        const intDeg = ((n - 2) * 180) / n;
+        const ratio = (intDeg - 60) / 120; // 0 ~ 1
+        const freq = 261.63 * Math.pow(2, ratio);
+        return { freq, label: `${formatDeg(intDeg)} → ${Math.round(freq)}Hz` };
+      }
+    }
+
+    // 觸發單一正多邊形頂點音效
+    function playPolygonNote(n, isPreview = false) {
+      if (!state.audioEnabled && !isPreview) return;
+      if (!ensureAudioContext()) return;
+
+      const now = audioCtx.currentTime;
+      const { freq, label } = getPolygonPitchInfo(n);
+
+      // 若是全體合奏或自訂合奏，依同時發聲數量適度縮放單音增益避免爆音
+      const activeCount = state.audioScope === 'ensemble' ? state.ensembleSet.size : (state.maxN - 2);
+      const baseGain = isPreview
+        ? 0.28
+        : state.audioScope === 'solo'
+        ? 0.26
+        : Math.max(0.09, Math.min(0.22, 0.68 / Math.sqrt(activeCount)));
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const noteGain = audioCtx.createGain();
+
+      if (state.timbre === 'piano') {
+        // 柔和電鋼琴：正弦波基音 + 三角波八度泛音
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const subGain = audioCtx.createGain();
+        subGain.gain.setValueAtTime(0.22, now);
+        osc2.connect(subGain);
+        subGain.connect(noteGain);
+        osc1.connect(noteGain);
+
+        noteGain.gain.setValueAtTime(0.0001, now);
+        noteGain.gain.linearRampToValueAtTime(baseGain, now + 0.012);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 1.0);
+        osc2.stop(now + 1.0);
+      } else if (state.timbre === 'marimba') {
+        // 水晶馬林巴：短促木琴敲擊 + 四倍頻泛音點綴
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 4, now);
+
+        const overtoneGain = audioCtx.createGain();
+        overtoneGain.gain.setValueAtTime(0.18, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(noteGain);
+        osc1.connect(noteGain);
+
+        noteGain.gain.setValueAtTime(0.0001, now);
+        noteGain.gain.linearRampToValueAtTime(baseGain * 1.15, now + 0.006);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.45);
+        osc2.stop(now + 0.45);
+      } else {
+        // 合成撥弦 Pluck：低通濾波三角波快速衰減
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(freq * 5, now);
+        filter.frequency.exponentialRampToValueAtTime(freq * 1.2, now + 0.45);
+
+        osc1.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc1.connect(filter);
+        filter.connect(noteGain);
+
+        noteGain.gain.setValueAtTime(0.0001, now);
+        noteGain.gain.linearRampToValueAtTime(baseGain * 0.9, now + 0.008);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+        osc1.start(now);
+        osc1.stop(now + 0.6);
+      }
+
+      noteGain.connect(masterGain);
+
+      // 更新左上角聲波 HUD 與能量跳動
+      state.vizEnergy = 1.0;
+      const hudText = document.getElementById('audio-hud-text');
+      if (hudText) {
+        const poly = POLYGON_DATA[n];
+        hudText.textContent = `♪ n=${n} ${poly.zh}（${label}）`;
+        hudText.style.color = poly.color;
+      }
+    }
+
+    // 新增頂點聲波擴散光環
+    function spawnVertexRipple(x, y, color, isFocused) {
+      state.ripples.push({
+        x,
+        y,
+        color,
+        born: performance.now(),
+        duration: isFocused ? 680 : 480,
+        maxR: isFocused ? 28 : 17
+      });
+      // 限制最大光環數量維持流暢度
+      if (state.ripples.length > 60) {
+        state.ripples.shift();
+      }
+    }
+
+    // 偵測動畫進度跨越頂點的瞬間（支援所有模式與緩和曲線）
+    function checkVertexTriggers(prevP, currP) {
+      if (!state.isPlaying) return;
+      // 若進度發生迴圈重置（currP < prevP），先處理 prevP -> 1.0 再處理 0 -> currP
+      if (currP < prevP) {
+        evaluateTriggerRange(prevP, 0.999999);
+        evaluateTriggerRange(0, currP);
+      } else {
+        evaluateTriggerRange(prevP, currP);
+      }
+    }
+
+    function evaluateTriggerRange(p0, p1) {
+      const useEased = state.mode === 'matheorems';
+      const t0 = useEased ? easeInOutSine(p0) : p0;
+      const t1 = useEased ? easeInOutSine(p1) : p1;
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+
+      const startN = state.mode === 'interior' || state.mode === 'exterior' ? state.selectedN : 3;
+      const endN = state.mode === 'interior' || state.mode === 'exterior' ? state.selectedN : state.maxN;
+
+      for (let n = startN; n <= endN; n++) {
+        const isFocused = n === state.selectedN;
+        const isActive = isPolygonActiveInScope(n);
+        if (!isActive) continue;
+
+        // 每個正 n 邊形在繞行一圈 [0, 1) 時，會在 k / n (k = 0, 1, ..., n-1) 處經過第 k 個頂點
+        const prevStep = Math.floor(t0 * n);
+        const currStep = Math.floor(t1 * n);
+
+        if (currStep > prevStep || (t0 === 0 && t1 > 0)) {
+          const vertexIdx = ((currStep % n) + n) % n;
+          const poly = POLYGON_DATA[n];
+
+          // 取得該頂點的畫布座標以產生視覺光環
+          const vPos = getVertexPositionForCurrentMode(n, vertexIdx, w, h);
+          if (vPos) {
+            spawnVertexRipple(vPos.x, vPos.y, poly.color, isFocused || state.audioScope === 'ensemble');
+          }
+
+          // 播放該活躍多邊形的頂點音高
+          if (state.audioEnabled) {
+            playPolygonNote(n, false);
+          }
+        }
+      }
+    }
+
+    function getVertexPositionForCurrentMode(n, vertexIdx, w, h) {
+      if (state.mode === 'matheorems') {
+        const centerX = w * 0.5;
+        const baseY = h * 0.84;
+        const maxPolyHeightRatio = state.maxN / Math.PI;
+        const availableH = h * 0.72;
+        const sideLen = Math.min(w * 0.21, availableH / maxPolyHeightRatio);
+        const verts = getSharedBaseVertices(n, centerX, baseY, sideLen);
+        return verts[vertexIdx];
+      } else if (state.mode === 'concentric') {
+        const cx = w * 0.5;
+        const cy = h * 0.48;
+        const maxR = Math.min(w, h) * 0.37;
+        const ratio = state.showAll ? (0.28 + 0.72 * ((n - 3) / (state.maxN - 3))) : 1.0;
+        const verts = getConcentricVertices(n, cx, cy, maxR * ratio);
+        return verts[vertexIdx];
+      } else {
+        const cx = state.mode === 'exterior' ? w * 0.46 : w * 0.5;
+        const cy = state.mode === 'exterior' ? h * 0.50 : h * 0.48;
+        const radius = state.mode === 'exterior' ? Math.min(w, h) * 0.30 : Math.min(w, h) * 0.35;
+        const verts = getConcentricVertices(n, cx, cy, radius);
+        return verts[vertexIdx];
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. 幾何核心計算函式
+     * =========================================================================
+     */
+
+    // 格式化角度（若為整數顯示整數，否則保留最多兩位小數）
+    function formatDeg(val) {
+      return Number.isInteger(val) ? `${val}°` : `${parseFloat(val.toFixed(2))}°`;
+    }
+
+    /**
+     * 計算「同底邊堆疊模式」下的正 n 邊形頂點座標
+     * 所有正多邊形共用同一條水平底邊：P_0 = (-halfSide, baseY), P_1 = (+halfSide, baseY)
+     * 並沿逆時針方向向上展開（頂點序號 0 為左下底點，1 為右下底點，依序向上繞回 0）
+     */
+    function getSharedBaseVertices(n, centerX, baseY, sideLen) {
+      const vertices = [];
+      // 起始點：底邊左側
+      let x = centerX - sideLen / 2;
+      let y = baseY;
+      vertices.push({ x, y });
+
+      // 每次前進邊長 sideLen，轉向角（外角）為 2π / n（在 Canvas Y 軸向下座標系中，逆時針轉向為負角度）
+      let angle = 0; // 第一條邊向右 (angle = 0)
+      const extAngle = (2 * Math.PI) / n;
+
+      for (let i = 0; i < n - 1; i++) {
+        x += sideLen * Math.cos(angle);
+        y += sideLen * Math.sin(angle);
+        vertices.push({ x, y });
+        angle -= extAngle; // 逆時針向上轉折
+      }
+      return vertices;
+    }
+
+    /**
+     * 計算「共圓心（同外接圓半徑）」模式下的正 n 邊形頂點座標
+     * 讓底部保持水平邊，方便與同底模式對照觀察
+     */
+    function getConcentricVertices(n, cx, cy, radius) {
+      const vertices = [];
+      // 讓底邊水平：起始角設為 π/2 + π/n（左下底點），依逆時針方向排列
+      const startAngle = Math.PI / 2 + Math.PI / n;
+      const step = (2 * Math.PI) / n;
+      for (let i = 0; i < n; i++) {
+        const theta = startAngle - i * step;
+        vertices.push({
+          x: cx + radius * Math.cos(theta),
+          y: cy + radius * Math.sin(theta)
+        });
+      }
+      return vertices;
+    }
+
+    /**
+     * 取得多邊形邊界上在進度 t ∈ [0, 1] 處的點座標、所在邊索引與切線方向角
+     */
+    function getPointAlongPerimeter(vertices, t) {
+      const n = vertices.length;
+      const clampedT = ((t % 1) + 1) % 1;
+      const totalPos = clampedT * n;
+      const edgeIdx = Math.min(Math.floor(totalPos), n - 1);
+      const localT = totalPos - edgeIdx;
+
+      const p1 = vertices[edgeIdx];
+      const p2 = vertices[(edgeIdx + 1) % n];
+
+      const x = p1.x + (p2.x - p1.x) * localT;
+      const y = p1.y + (p2.y - p1.y) * localT;
+      const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+
+      return { x, y, edgeIdx, localT, angle };
+    }
+
+    /**
+     * =========================================================================
+     * 4. Canvas 響應式尺寸與高 DPI 繪圖引擎
+     * =========================================================================
+     */
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderScene();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // 繪製主入口
+    function renderScene() {
+      const dpr = window.devicePixelRatio || 1;
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
+
+      // 1. 深色科技網格背景
+      ctx.clearRect(0, 0, width, height);
+      drawBackgroundGrid(width, height);
+
+      // 2. 依目前模式分派繪製邏輯
+      if (state.mode === 'matheorems') {
+        renderMatheoremsMode(width, height);
+      } else if (state.mode === 'interior') {
+        renderInteriorMode(width, height);
+      } else if (state.mode === 'exterior') {
+        renderExteriorMode(width, height);
+      } else if (state.mode === 'concentric') {
+        renderConcentricMode(width, height);
+      }
+
+      // 3. 繪製頂點聲波光環（Ripples）與更新聲波指示器
+      drawVertexRipples();
+      updateVisualizerBars();
+    }
+
+    // 繪製頂點敲擊時的向外擴散光環
+    function drawVertexRipples() {
+      const now = performance.now();
+      state.ripples = state.ripples.filter((r) => now - r.born < r.duration);
+
+      state.ripples.forEach((r) => {
+        const ratio = (now - r.born) / r.duration;
+        const radius = 3 + ratio * r.maxR;
+        const alpha = (1 - ratio) * 0.75;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = hexToRgba(r.color, alpha);
+        ctx.lineWidth = 2 * (1 - ratio * 0.5);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // 更新左上角微型即時聲波跳動條
+    function updateVisualizerBars() {
+      const barsContainer = document.getElementById('visualizer-bars');
+      if (!barsContainer) return;
+      const bars = barsContainer.children;
+      state.vizEnergy = Math.max(0.12, state.vizEnergy * 0.92);
+
+      const multipliers = [0.65, 1.0, 0.8, 0.55];
+      for (let i = 0; i < bars.length; i++) {
+        const hPct = state.audioEnabled
+          ? Math.min(100, Math.max(18, Math.round(state.vizEnergy * multipliers[i] * 100)))
+          : 20;
+        bars[i].style.height = `${hPct}%`;
+        bars[i].style.opacity = state.audioEnabled ? '1' : '0.35';
+      }
+    }
+
+    // 繪製細微暗色方格背景
+    function drawBackgroundGrid(w, h) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
+      ctx.lineWidth = 1;
+      const step = Math.max(24, Math.min(w, h) / 18);
+      for (let x = (w / 2) % step; x < w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = (h / 2) % step; y < h; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * 模式 A：重現《matheorems》同底邊堆疊與亮點／扇形掃描光束
+     * -------------------------------------------------------------------------
+     */
+    function renderMatheoremsMode(w, h) {
+      const centerX = w * 0.5;
+      const baseY = h * 0.84;
+      // 根據 maxN 動態計算合適的共用底邊長度，確保最大多邊形頂部不超出畫布
+      const maxPolyHeightRatio = state.maxN / Math.PI; // 正 n 邊形高約 (n/π)*s
+      const availableH = h * 0.72;
+      const sideLen = Math.min(w * 0.21, availableH / maxPolyHeightRatio);
+
+      const anchorLeft = { x: centerX - sideLen / 2, y: baseY };
+
+      // 決定要繪製的 n 清單
+      const listN = [];
+      for (let n = 3; n <= state.maxN; n++) listN.push(n);
+
+      // 繪製所有多邊形外框與中軸數字標記
+      listN.forEach((n) => {
+        const isFocused = n === state.selectedN;
+        const isActive = isPolygonActiveInScope(n);
+        // 在自訂合奏模式下，未選取的多邊形以極淡背景輪廓保留空間參考；單一模式下隱藏其餘多邊形
+        if (!isActive && state.audioScope !== 'ensemble') return;
+
+        const poly = POLYGON_DATA[n];
+        const verts = getSharedBaseVertices(n, centerX, baseY, sideLen);
+        const isEmphasized = state.audioScope === 'ensemble' ? isActive : isFocused;
+
+        ctx.save();
+        ctx.beginPath();
+        verts.forEach((v, idx) => {
+          if (idx === 0) ctx.moveTo(v.x, v.y);
+          else ctx.lineTo(v.x, v.y);
+        });
+        ctx.closePath();
+
+        if (!isActive) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+          ctx.lineWidth = 0.9;
+        } else if (isEmphasized) {
+          ctx.strokeStyle = poly.color;
+          ctx.lineWidth = state.audioScope === 'ensemble' ? 2.5 : (state.showAll ? 2.6 : 3.2);
+          ctx.shadowColor = poly.color;
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = hexToRgba(poly.color, state.audioScope === 'ensemble' ? 0.06 : 0.08);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = hexToRgba(poly.color, 0.68);
+          ctx.lineWidth = 1.45;
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        if (!isActive) return;
+
+        // 在垂直中軸線上標示數字 n（重現影片中軸數字排隊美學）
+        let topY = Infinity;
+        verts.forEach((v) => { if (v.y < topY) topY = v.y; });
+
+        ctx.save();
+        ctx.font = `${isEmphasized ? '700' : '500'} ${Math.max(10, Math.min(13, w * 0.024))}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = isEmphasized ? '#ffffff' : hexToRgba(poly.color, 0.9);
+        ctx.fillText(String(n), centerX, topY + 4);
+        ctx.restore();
+      });
+
+      // 繪製動態亮點與扇形掃描光束（沿邊界繞行）
+      // 讓進度 t 在 [0, 1] 之間有平滑緩動，重現影片從底邊左端出發繞一圈匯聚的效果
+      const easedT = easeInOutSine(state.progress);
+
+      listN.forEach((n) => {
+        const isFocused = n === state.selectedN;
+        const isActive = isPolygonActiveInScope(n);
+        if (!isActive) return;
+        const isEmphasized = state.audioScope === 'ensemble' ? true : isFocused;
+
+        const poly = POLYGON_DATA[n];
+        const verts = getSharedBaseVertices(n, centerX, baseY, sideLen);
+        const pt = getPointAlongPerimeter(verts, easedT);
+
+        // 1. 扇形掃描光束（從左下定點連向移動亮點）
+        if (state.showRays) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(anchorLeft.x, anchorLeft.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.strokeStyle = hexToRgba(poly.color, isEmphasized ? 0.65 : 0.25);
+          ctx.lineWidth = isEmphasized ? 1.6 : 0.9;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. 移動發光亮點
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isEmphasized ? 5.2 : 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = poly.color;
+        ctx.shadowBlur = isEmphasized ? 14 : 8;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isEmphasized ? 3.2 : 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = poly.color;
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 標示左下基準起點
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(anchorLeft.x, anchorLeft.y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * 模式 B：內角與對角線三角形分割探索模式
+     * -------------------------------------------------------------------------
+     */
+    function renderInteriorMode(w, h) {
+      const n = state.selectedN;
+      const poly = POLYGON_DATA[n];
+      const cx = w * 0.5;
+      const cy = h * 0.48;
+      const radius = Math.min(w, h) * 0.35;
+      const verts = getConcentricVertices(n, cx, cy, radius);
+
+      // 選取左下角頂點 V_0 作為對角線發射起點
+      const v0 = verts[0];
+      const numTriangles = n - 2;
+      // 隨動畫進度依序點亮分割出的三角形（或全部展示）
+      const activeTriCount = Math.max(1, Math.ceil(state.progress * numTriangles));
+
+      // 1. 填滿分割出的 (n - 2) 個三角形色塊
+      for (let i = 0; i < numTriangles; i++) {
+        const pA = verts[i + 1];
+        const pB = verts[i + 2];
+        const isHighlighted = i < activeTriCount;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(v0.x, v0.y);
+        ctx.lineTo(pA.x, pA.y);
+        ctx.lineTo(pB.x, pB.y);
+        ctx.closePath();
+
+        // 交替微妙色調區分相鄰三角形
+        const alpha = isHighlighted ? (i % 2 === 0 ? 0.22 : 0.13) : 0.04;
+        ctx.fillStyle = hexToRgba(poly.color, alpha);
+        ctx.fill();
+
+        // 在三角形重心標示編號 ①, ②, ...
+        if (n <= 18) {
+          const gx = (v0.x + pA.x + pB.x) / 3;
+          const gy = (v0.y + pA.y + pB.y) / 3;
+          ctx.font = '600 11px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = isHighlighted ? '#e2e8f0' : 'rgba(148,163,184,0.35)';
+          ctx.fillText(`△${i + 1}`, gx, gy);
+        }
+        ctx.restore();
+      }
+
+      // 2. 繪製從 V_0 出發的 (n - 3) 條對角線
+      for (let i = 2; i <= n - 2; i++) {
+        const target = verts[i];
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 4]);
+        ctx.moveTo(v0.x, v0.y);
+        ctx.lineTo(target.x, target.y);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. 繪製正多邊形外框
+      ctx.save();
+      ctx.beginPath();
+      verts.forEach((v, idx) => (idx === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y)));
+      ctx.closePath();
+      ctx.strokeStyle = poly.color;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = poly.color;
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. 在右下角頂點 V_1 繪製單一內角弧線與度數標籤
+      const v1 = verts[1];
+      const vPrev = verts[0];
+      const vNext = verts[2];
+      const interiorDeg = ((n - 2) * 180) / n;
+
+      drawAngleArc(v1, vNext, vPrev, Math.min(34, radius * 0.25), '#22d3ee', `內角 ${formatDeg(interiorDeg)}`);
+
+      // 標記對角線起點 V_0
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(v0.x, v0.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fill();
+      ctx.font = '600 12px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#bae6fd';
+      ctx.textAlign = 'right';
+      ctx.fillText('起點頂點', v0.x - 10, v0.y + 14);
+      ctx.restore();
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * 模式 C：外角與小烏龜轉角累積（360° 周角匯聚）探索模式
+     * -------------------------------------------------------------------------
+     */
+    function renderExteriorMode(w, h) {
+      const n = state.selectedN;
+      const poly = POLYGON_DATA[n];
+      const cx = w * 0.46;
+      const cy = h * 0.50;
+      const radius = Math.min(w, h) * 0.30;
+      const verts = getConcentricVertices(n, cx, cy, radius);
+      const extDeg = 360 / n;
+      const intDeg = 180 - extDeg;
+
+      // 1. 繪製正多邊形本體
+      ctx.save();
+      ctx.beginPath();
+      verts.forEach((v, idx) => (idx === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y)));
+      ctx.closePath();
+      ctx.fillStyle = hexToRgba(poly.color, 0.08);
+      ctx.fill();
+      ctx.strokeStyle = poly.color;
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+      ctx.restore();
+
+      // 計算目前動畫進度下，小烏龜已走過幾個轉角
+      const totalWalk = state.progress * n;
+      const completedCorners = Math.floor(totalWalk);
+
+      // 2. 繪製每個頂點的邊延長線與外角扇形
+      const extLen = Math.min(54, radius * 0.45);
+      const arcR = Math.min(28, radius * 0.24);
+
+      for (let i = 0; i < n; i++) {
+        const curr = verts[i];
+        const prev = verts[(i - 1 + n) % n];
+        const next = verts[(i + 1) % n];
+
+        // 入射邊的方向向量（從 prev 指向 curr，並繼續向前延伸）
+        const inAngle = Math.atan2(curr.y - prev.y, curr.x - prev.x);
+        // 下一條邊的方向向量（從 curr 指向 next）
+        const outAngle = Math.atan2(next.y - curr.y, next.x - curr.x);
+
+        // 繪製虛線延長線
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(curr.x, curr.y);
+        ctx.lineTo(curr.x + extLen * Math.cos(inAngle), curr.y + extLen * Math.sin(inAngle));
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+
+        // 繪製外角扇形（從延長線方向逆時針轉到下一條邊）
+        const isPassed = i <= completedCorners;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(curr.x, curr.y);
+        ctx.arc(curr.x, curr.y, arcR, outAngle, inAngle, false);
+        ctx.closePath();
+        ctx.fillStyle = isPassed ? 'rgba(251, 191, 36, 0.36)' : 'rgba(251, 191, 36, 0.10)';
+        ctx.fill();
+        ctx.strokeStyle = isPassed ? '#fbbf24' : 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 在底部右側頂點 (verts[1]) 特別標註「內角 + 外角 = 180°」平角關係
+      const vFocus = verts[1];
+      const vFocusPrev = verts[0];
+      const vFocusNext = verts[2];
+      drawAngleArc(vFocus, vFocusNext, vFocusPrev, arcR, '#22d3ee', `${formatDeg(intDeg)}`);
+      // 外角標籤
+      const inAng1 = Math.atan2(vFocus.y - vFocusPrev.y, vFocus.x - vFocusPrev.x);
+      ctx.save();
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#fcd34d';
+      ctx.fillText(`外角 ${formatDeg(extDeg)}`, vFocus.x + (arcR + 10) * Math.cos(inAng1 - 0.35), vFocus.y + (arcR + 10) * Math.sin(inAng1 - 0.35));
+      ctx.restore();
+
+      // 3. 小烏龜沿邊界行走與轉角提示
+      const turtlePt = getPointAlongPerimeter(verts, state.progress);
+      if (state.showTurtle) {
+        drawTurtleIcon(turtlePt.x, turtlePt.y, turtlePt.angle);
+
+        // 右上側繪製「外角匯聚周角圓盤（360° 驗證器）」
+        const wheelR = Math.min(w, h) * 0.11;
+        const wheelX = w - wheelR - 22;
+        const wheelY = h * 0.24;
+
+        ctx.save();
+        // 背景圓盤
+        ctx.beginPath();
+        ctx.arc(wheelX, wheelY, wheelR, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 已累積的轉角扇形（總比例 = state.progress * 2π）
+        const turnedRad = state.progress * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(wheelX, wheelY);
+        ctx.arc(wheelX, wheelY, wheelR - 3, 0, -turnedRad, true);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
+        ctx.fill();
+
+        // 分割線顯示每個外角大小
+        for (let k = 0; k < n; k++) {
+          const segAng = -(k * 2 * Math.PI) / n;
+          ctx.beginPath();
+          ctx.moveTo(wheelX, wheelY);
+          ctx.lineTo(wheelX + (wheelR - 3) * Math.cos(segAng), wheelY + (wheelR - 3) * Math.sin(segAng));
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // 圓盤文字說明
+        const turnedDeg = Math.round(state.progress * 360);
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText(`${turnedDeg}° / 360°`, wheelX, wheelY + wheelR + 15);
+        ctx.font = '500 10px "Noto Sans TC", sans-serif';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('外角匯聚周角盤', wheelX, wheelY - wheelR - 8);
+        ctx.restore();
+
+        // 更新左上角轉角徽章
+        const badge = document.getElementById('turtle-status-badge');
+        if (badge) {
+          badge.classList.remove('hidden');
+          badge.textContent = `小烏龜累積轉角：${turnedDeg}° / 360°`;
+        }
+      }
+    }
+
+    /**
+     * -------------------------------------------------------------------------
+     * 模式 D：同心圓逼近圓形模式（觀察 n → ∞ 的極限美學）
+     * -------------------------------------------------------------------------
+     */
+    function renderConcentricMode(w, h) {
+      const cx = w * 0.5;
+      const cy = h * 0.48;
+      const maxR = Math.min(w, h) * 0.37;
+
+      // 1. 繪製最外層理想正圓參考線
+      if (state.showCircumcircle) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([5, 5]);
+        ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.38)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 2. 依序繪製同心正多邊形（半徑隨 n 漸增，形成星芒狀漸層環）
+      for (let n = 3; n <= state.maxN; n++) {
+        const isFocused = n === state.selectedN;
+        const isActive = isPolygonActiveInScope(n);
+        if (!isActive && state.audioScope !== 'ensemble') continue;
+
+        const poly = POLYGON_DATA[n];
+        const isMulti = state.showAll || state.audioScope === 'ensemble';
+        const ratio = isMulti ? (0.28 + 0.72 * ((n - 3) / (state.maxN - 3))) : 1.0;
+        const r = maxR * ratio;
+        const verts = getConcentricVertices(n, cx, cy, r);
+        const isEmphasized = state.audioScope === 'ensemble' ? isActive : isFocused;
+
+        ctx.save();
+        ctx.beginPath();
+        verts.forEach((v, idx) => (idx === 0 ? ctx.moveTo(v.x, v.y) : ctx.lineTo(v.x, v.y)));
+        ctx.closePath();
+
+        if (!isActive) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+          ctx.lineWidth = 0.9;
+        } else if (isEmphasized) {
+          ctx.strokeStyle = poly.color;
+          ctx.lineWidth = state.audioScope === 'ensemble' ? 2.5 : 3;
+          ctx.shadowColor = poly.color;
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = hexToRgba(poly.color, state.audioScope === 'ensemble' ? 0.06 : 0.1);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = hexToRgba(poly.color, 0.65);
+          ctx.lineWidth = 1.4;
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        if (!isActive) continue;
+
+        // 頂部標示邊數 n
+        const topY = cy - r;
+        ctx.save();
+        ctx.font = `${isEmphasized ? '700' : '500'} 10px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isEmphasized ? '#ffffff' : hexToRgba(poly.color, 0.85);
+        ctx.fillText(String(n), cx, topY - 4);
+        ctx.restore();
+
+        // 動態亮點同步繞行
+        const pt = getPointAlongPerimeter(verts, state.progress);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isEmphasized ? 4.8 : 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = isEmphasized ? '#ffffff' : poly.color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 圓心標記
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /**
+     * =========================================================================
+     * 5. 輔助繪圖工具（角度弧線、小烏龜圖示、色彩轉換）
+     * =========================================================================
+     */
+    function drawAngleArc(vertex, p1, p2, radius, color, label) {
+      const a1 = Math.atan2(p1.y - vertex.y, p1.x - vertex.x);
+      const a2 = Math.atan2(p2.y - vertex.y, p2.x - vertex.x);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(vertex.x, vertex.y);
+      ctx.arc(vertex.x, vertex.y, radius, a1, a2, false);
+      ctx.closePath();
+      ctx.fillStyle = hexToRgba(color, 0.28);
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      if (label) {
+        // 計算角平分線方向放置文字
+        let mid = (a1 + a2) / 2;
+        if (a2 < a1) mid += Math.PI;
+        const tx = vertex.x + (radius + 22) * Math.cos(mid);
+        const ty = vertex.y + (radius + 22) * Math.sin(mid);
+        ctx.font = '700 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = color;
+        ctx.fillText(label, tx, ty);
+      }
+      ctx.restore();
+    }
+
+    function drawTurtleIcon(x, y, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      // 龜殼
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 10, 7.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#10b981';
+      ctx.fill();
+      ctx.strokeStyle = '#ecfdf5';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 龜頭（指向前進方向 +X）
+      ctx.beginPath();
+      ctx.arc(11.5, 0, 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#34d399';
+      ctx.fill();
+
+      // 前進方向箭頭光束
+      ctx.beginPath();
+      ctx.moveTo(16, 0);
+      ctx.lineTo(30, 0);
+      ctx.lineTo(25, -4);
+      ctx.moveTo(30, 0);
+      ctx.lineTo(25, 4);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function easeInOutSine(x) {
+      return -(Math.cos(Math.PI * x) - 1) / 2;
+    }
+
+    /**
+     * =========================================================================
+     * 6. 動畫迴圈與時間控制
+     * =========================================================================
+     */
+    function animationLoop(timestamp) {
+      if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+      const dt = (timestamp - state.lastTimestamp) / 1000;
+      state.lastTimestamp = timestamp;
+
+      if (state.isPlaying) {
+        // 完整一圈約 8.0 秒（與原影片 8 秒循環節奏完全同步）
+        const cycleDuration = 8.0 / state.speed;
+        state.prevProgress = state.progress;
+        state.progress = (state.progress + dt / cycleDuration) % 1;
+        checkVertexTriggers(state.prevProgress, state.progress);
+        document.getElementById('progress-slider').value = Math.round(state.progress * 1000);
+      }
+
+      renderScene();
+      requestAnimationFrame(animationLoop);
+    }
+
+    function togglePlay() {
+      state.isPlaying = !state.isPlaying;
+      if (state.isPlaying && state.audioEnabled) {
+        ensureAudioContext();
+      }
+      document.getElementById('play-icon').textContent = state.isPlaying ? '⏸' : '▶';
+      document.getElementById('play-text').textContent = state.isPlaying ? '暫停動畫' : '繼續播放';
+    }
+
+    function stepAnimation(delta) {
+      state.isPlaying = false;
+      document.getElementById('play-icon').textContent = '▶';
+      document.getElementById('play-text').textContent = '繼續播放';
+      state.progress = (state.progress + delta + 1) % 1;
+      document.getElementById('progress-slider').value = Math.round(state.progress * 1000);
+      renderScene();
+    }
+
+    function resetAnimation() {
+      state.progress = 0;
+      document.getElementById('progress-slider').value = 0;
+      if (!state.isPlaying) togglePlay();
+      renderScene();
+    }
+
+    function onScrub(val) {
+      state.progress = parseInt(val, 10) / 1000;
+      renderScene();
+    }
+
+    function setSpeed(val) {
+      const parsed = Math.max(0.2, Math.min(3.0, parseFloat(val) || 1.0));
+      state.speed = parsed;
+      const slider = document.getElementById('speed-slider');
+      if (slider) slider.value = parsed;
+      const readout = document.getElementById('speed-readout');
+      if (readout) {
+        const secPerCycle = (8.0 / parsed).toFixed(1);
+        readout.textContent = `${parsed.toFixed(2)}×（${secPerCycle} 秒/圈）`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 7. UI 狀態同步、公式面板更新與互動圖例生成
+     * =========================================================================
+     */
+    function setMode(newMode) {
+      state.mode = newMode;
+
+      // 更新導覽列按鈕樣式
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.className = 'mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+      });
+      const activeBtn = document.getElementById(`mode-${newMode}`);
+      if (activeBtn) {
+        activeBtn.className = 'mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm';
+      }
+
+      // 隱藏小烏龜徽章（非外角模式時）
+      const turtleBadge = document.getElementById('turtle-status-badge');
+      if (newMode !== 'exterior' && turtleBadge) {
+        turtleBadge.classList.add('hidden');
+      }
+
+      // 在「內角與分割」或「外角與轉角和」模式下，預設聚焦單一多邊形更清晰
+      if (newMode === 'interior' || newMode === 'exterior') {
+        state.showAll = false;
+      } else if (state.audioScope !== 'solo') {
+        state.showAll = true;
+      }
+
+      updateSubcontrolsUI();
+      updateMathDashboard();
+      renderLegend();
+      renderScene();
+    }
+
+    // 畫布右上角按鈕：在「全體」、「自訂合奏」與「單一聚焦」間快速循環切換
+    function cycleDisplayScope() {
+      if (state.audioScope === 'all') {
+        setAudioScope('ensemble');
+      } else if (state.audioScope === 'ensemble') {
+        setAudioScope('solo');
+      } else {
+        setAudioScope('all');
+      }
+    }
+
+    function selectN(n) {
+      state.selectedN = Math.max(3, Math.min(state.maxN, n));
+      document.getElementById('n-slider').value = state.selectedN;
+      updateMathDashboard();
+      renderLegend();
+      renderScene();
+    }
+
+    // 點擊圖例項目：在自訂合奏模式下切換勾選狀態（保持至少 2 種）；其餘模式則鎖定焦點並試聽
+    function handleLegendCardClick(n) {
+      if (state.audioScope === 'ensemble') {
+        if (state.ensembleSet.has(n)) {
+          if (state.ensembleSet.size > 2) {
+            state.ensembleSet.delete(n);
+            if (state.selectedN === n) {
+              const nextFocus = Array.from(state.ensembleSet).sort((a, b) => a - b)[0];
+              selectN(nextFocus);
+            }
+          } else {
+            // 提示至少需選擇 2 種多邊形才能合奏，並試聽該音高
+            playPolygonNote(n, true);
+            return;
+          }
+        } else {
+          state.ensembleSet.add(n);
+          selectN(n);
+        }
+        if (!state.audioEnabled) toggleAudio();
+        playPolygonNote(n, true);
+        updateEnsembleUI();
+        updateSubcontrolsUI();
+        renderLegend();
+        renderScene();
+      } else {
+        selectN(n);
+        if (!state.audioEnabled) {
+          toggleAudio();
+        }
+        playPolygonNote(n, true);
+      }
+    }
+
+    // 隨機指定 k 種（2~4 種）多邊形進行合奏並立即試聽和弦
+    function randomizeEnsemble(count) {
+      const k = Math.max(2, Math.min(4, count || 3));
+      const pool = [];
+      for (let i = 3; i <= state.maxN; i++) pool.push(i);
+      // Fisher-Yates 洗牌演算法
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const picked = pool.slice(0, k).sort((a, b) => a - b);
+      applyEnsemblePreset(picked);
+    }
+
+    // 套用指定的多邊形合奏組合（例如 [3, 4] 或 [3, 6, 12]）
+    function applyEnsemblePreset(nList) {
+      const valid = nList.filter((n) => n >= 3 && n <= state.maxN);
+      if (valid.length < 2) return;
+      state.ensembleSet = new Set(valid);
+      setAudioScope('ensemble');
+      selectN(valid[0]);
+
+      if (!state.audioEnabled) {
+        toggleAudio();
+      }
+      // 依序微幅錯開 70ms 撥奏和弦，讓使用者立刻聽出該組合的音程和諧度
+      valid.forEach((n, idx) => {
+        setTimeout(() => playPolygonNote(n, true), idx * 70);
+      });
+    }
+
+    function changeN(delta) {
+      selectN(state.selectedN + delta);
+    }
+
+    function resetToAllOverview() {
+      setAudioScope('all');
+      if (state.mode === 'interior' || state.mode === 'exterior') {
+        setMode('matheorems');
+      } else {
+        updateSubcontrolsUI();
+        renderScene();
+      }
+    }
+
+    function toggleExtend24(checked) {
+      state.maxN = checked ? 24 : 16;
+      const slider = document.getElementById('n-slider');
+      slider.max = state.maxN;
+      document.getElementById('slider-mid-label').textContent = checked ? 'n = 14' : 'n = 10';
+      document.getElementById('slider-max-label').textContent = `n = ${state.maxN}`;
+
+      // 過濾超出上限的合奏成員，確保至少保有 2 個
+      const filtered = Array.from(state.ensembleSet).filter((n) => n <= state.maxN);
+      if (filtered.length < 2) {
+        state.ensembleSet = new Set([3, 4]);
+      } else {
+        state.ensembleSet = new Set(filtered);
+      }
+
+      if (state.selectedN > state.maxN) {
+        state.selectedN = state.maxN;
+        slider.value = state.selectedN;
+      }
+      updateEnsembleUI();
+      updateSubcontrolsUI();
+      updateMathDashboard();
+      renderLegend();
+      renderScene();
+    }
+
+    // 更新模式專屬子控制列與左上角徽章
+    function updateSubcontrolsUI() {
+      const badge = document.getElementById('canvas-badge');
+      const toggleAllBtn = document.getElementById('btn-toggle-all');
+      const subBox = document.getElementById('mode-subcontrols');
+
+      if (state.audioScope === 'ensemble') {
+        const sorted = Array.from(state.ensembleSet).sort((a, b) => a - b);
+        toggleAllBtn.textContent = `自訂合奏 (${sorted.join('+')})`;
+      } else if (state.audioScope === 'solo' || !state.showAll) {
+        toggleAllBtn.textContent = `單一聚焦 n = ${state.selectedN}`;
+      } else {
+        toggleAllBtn.textContent = `顯示全體 (3~${state.maxN})`;
+      }
+
+      if (state.mode === 'matheorems') {
+        badge.textContent = state.audioScope === 'ensemble'
+          ? `自訂合奏堆疊（${Array.from(state.ensembleSet).sort((a, b) => a - b).join(' : ')} 拍）`
+          : `同底邊堆疊模式（n = 3 ～ ${state.maxN}）`;
+        toggleAllBtn.classList.remove('hidden');
+        subBox.innerHTML = `
+          <span>✨ 觀察各正多邊形共用底邊向上展開的律動</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-cyan-300">
+            <input type="checkbox" ${state.showRays ? 'checked' : ''} onchange="state.showRays=this.checked; renderScene();" class="accent-cyan-400" />
+            <span>扇形掃描光束</span>
+          </label>
+        `;
+      } else if (state.mode === 'interior') {
+        badge.textContent = `內角分割證明（單頂點對角線分割法）`;
+        toggleAllBtn.classList.add('hidden');
+        subBox.innerHTML = `
+          <span>📐 單頂點引出 <strong class="text-sky-300">${state.selectedN - 3}</strong> 條對角線，分割為 <strong class="text-emerald-300">${state.selectedN - 2}</strong> 個三角形</span>
+        `;
+      } else if (state.mode === 'exterior') {
+        badge.textContent = `外角和證明（小烏龜轉角累積 360°）`;
+        toggleAllBtn.classList.add('hidden');
+        subBox.innerHTML = `
+          <span>🐢 小烏龜沿邊界繞行一圈，外角總和恆為 <strong class="text-amber-300">360°</strong></span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-amber-300">
+            <input type="checkbox" ${state.showTurtle ? 'checked' : ''} onchange="state.showTurtle=this.checked; renderScene();" class="accent-amber-400" />
+            <span>顯示小烏龜與周角盤</span>
+          </label>
+        `;
+      } else if (state.mode === 'concentric') {
+        badge.textContent = `同心圓逼近模式（觀察 n → ∞ 極限）`;
+        toggleAllBtn.classList.remove('hidden');
+        subBox.innerHTML = `
+          <span>⭕ 邊數 n 越大，外框越逼近白色外接正圓</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-cyan-300">
+            <input type="checkbox" ${state.showCircumcircle ? 'checked' : ''} onchange="state.showCircumcircle=this.checked; renderScene();" class="accent-cyan-400" />
+            <span>外接正圓參考線</span>
+          </label>
+        `;
+      }
+    }
+
+    // 更新合奏狀態列（顯示已選名單、節奏比與最小公倍數 LCM）
+    function updateEnsembleUI() {
+      const summaryEl = document.getElementById('ensemble-summary-text');
+      const legendTitle = document.getElementById('legend-header-title');
+      if (!summaryEl) return;
+
+      const sorted = Array.from(state.ensembleSet).sort((a, b) => a - b);
+      const lcmVal = getEnsembleLCM(sorted);
+      const tagsHtml = sorted
+        .map((n) => `<span class="font-mono font-bold px-1.5 py-0.2 rounded bg-slate-800 border border-slate-700" style="color:${POLYGON_DATA[n].color}">n=${n}</span>`)
+        .join(' ');
+
+      if (state.audioScope === 'ensemble') {
+        summaryEl.innerHTML = `🎼 自訂合奏（${sorted.length} 種）：${tagsHtml} <span class="text-slate-400 ml-1">| 最小公倍數 <strong class="text-cyan-300 font-mono">LCM = ${lcmVal}</strong> 拍重疊</span>`;
+        if (legendTitle) legendTitle.textContent = '點擊圖例加入／移除合奏成員（至少 2 種）';
+      } else if (state.audioScope === 'all') {
+        summaryEl.innerHTML = `🌐 目前為「全體合奏 (3~${state.maxN})」｜預備自訂組：${tagsHtml} <span class="text-slate-500">(LCM = ${lcmVal})</span>`;
+        if (legendTitle) legendTitle.textContent = '正多邊形圖例與音高對照（點擊試聽）';
+      } else {
+        summaryEl.innerHTML = `🎯 目前為「單一聚焦 (n=${state.selectedN})」｜點擊「自訂合奏」可多選比較`;
+        if (legendTitle) legendTitle.textContent = '正多邊形圖例與音高對照（點擊試聽）';
+      }
+    }
+    // 生成互動圖例兩欄列表（含音高頻率、每圈敲擊次數與自訂合奏勾選狀態）
+    function renderLegend() {
+      const grid = document.getElementById('legend-grid');
+      grid.innerHTML = '';
+
+      for (let n = 3; n <= state.maxN; n++) {
+        const poly = POLYGON_DATA[n];
+        const pitchInfo = getPolygonPitchInfo(n);
+        const isSelected = n === state.selectedN;
+        const inEnsemble = state.ensembleSet.has(n);
+        const isEnsembleMode = state.audioScope === 'ensemble';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => handleLegendCardClick(n);
+
+        let cardStyle = 'bg-slate-900/60 border-slate-800/80 hover:bg-slate-800/80';
+        if (isEnsembleMode) {
+          cardStyle = inEnsemble
+            ? 'bg-slate-800/95 border-cyan-400/80 shadow-sm ring-1 ring-cyan-400/30'
+            : 'bg-slate-950/50 border-slate-800/60 opacity-55 hover:opacity-90';
+        } else if (isSelected) {
+          cardStyle = 'bg-slate-800 border-cyan-400/70 shadow-sm';
+        }
+
+        btn.className = `flex items-center justify-between px-2.5 py-1.5 rounded-xl border text-left transition ${cardStyle}`;
+
+        const badgeHtml = isEnsembleMode
+          ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${inEnsemble ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 font-bold' : 'bg-slate-900 text-slate-500'} ml-1 shrink-0">${inEnsemble ? '✓ 合奏中' : '+ 加入'}</span>`
+          : `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950/80 text-slate-400 ml-1 shrink-0">${n}拍</span>`;
+
+        btn.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-mono text-xs font-bold w-5 text-right shrink-0" style="color: ${poly.color}">${n}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-slate-200 truncate">${poly.zh}</div>
+              <div class="text-[10px] font-mono text-slate-400 truncate">♪ ${pitchInfo.label}</div>
+            </div>
+          </div>
+          ${badgeHtml}
+        `;
+        grid.appendChild(btn);
+      }
+    }
+
+    // 聲音控制列操作函式
+    function toggleAudio() {
+      state.audioEnabled = !state.audioEnabled;
+      if (state.audioEnabled) {
+        ensureAudioContext();
+        if (state.audioScope === 'ensemble') {
+          Array.from(state.ensembleSet).sort((a, b) => a - b).forEach((n, idx) => {
+            setTimeout(() => playPolygonNote(n, true), idx * 65);
+          });
+        } else {
+          playPolygonNote(state.selectedN, true);
+        }
+      }
+
+      const headerBtn = document.getElementById('btn-audio-header');
+      const mainBtn = document.getElementById('btn-audio-main');
+      const hudText = document.getElementById('audio-hud-text');
+
+      if (state.audioEnabled) {
+        document.getElementById('header-audio-icon').textContent = '🔊';
+        document.getElementById('header-audio-text').textContent = '聲響開啟中';
+        headerBtn.className = 'px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/50 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition';
+
+        document.getElementById('main-audio-icon').textContent = '🔊';
+        document.getElementById('main-audio-text').textContent = '幾何音效已開啟';
+        mainBtn.className = 'px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition shadow-md shadow-cyan-500/20';
+
+        if (hudText) {
+          if (state.audioScope === 'ensemble') {
+            hudText.textContent = `♪ 自訂合奏中（n = ${Array.from(state.ensembleSet).sort((a, b) => a - b).join(', ')}）`;
+          } else if (state.audioScope === 'all') {
+            hudText.textContent = '♪ 全體複節奏合奏中（n=3~' + state.maxN + '）';
+          } else {
+            hudText.textContent = `♪ 單一獨奏中（n=${state.selectedN}）`;
+          }
+          hudText.style.color = '#67e8f9';
+        }
+      } else {
+        document.getElementById('header-audio-icon').textContent = '🔇';
+        document.getElementById('header-audio-text').textContent = '開啟聲響';
+        headerBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition';
+
+        document.getElementById('main-audio-icon').textContent = '🔇';
+        document.getElementById('main-audio-text').textContent = '開啟幾何音效';
+        mainBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition';
+
+        if (hudText) {
+          hudText.textContent = '音效已靜音（點擊開啟聲響）';
+          hudText.style.color = '#94a3b8';
+        }
+      }
+    }
+
+    function setVolume(val) {
+      state.volume = parseInt(val, 10) / 100;
+      document.getElementById('volume-label').textContent = `${val}%`;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(state.volume, audioCtx.currentTime, 0.02);
+      }
+    }
+
+    function setAudioScope(scope) {
+      state.audioScope = scope;
+      state.showAll = scope !== 'solo';
+
+      const btnAll = document.getElementById('scope-all');
+      const btnEns = document.getElementById('scope-ensemble');
+      const btnSolo = document.getElementById('scope-solo');
+
+      const activeCls = 'px-1.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-medium transition text-[11px]';
+      const normalCls = 'px-1.5 py-1 rounded-lg text-slate-400 hover:text-white transition text-[11px]';
+
+      if (btnAll) btnAll.className = scope === 'all' ? activeCls : normalCls;
+      if (btnEns) btnEns.className = scope === 'ensemble' ? activeCls : normalCls;
+      if (btnSolo) btnSolo.className = scope === 'solo' ? activeCls : normalCls;
+
+      updateEnsembleUI();
+      updateSubcontrolsUI();
+      renderLegend();
+      renderScene();
+    }
+
+    // 更新右側即時數學儀表板與畫布底部公式
+    function updateMathDashboard() {
+      const n = state.selectedN;
+      const poly = POLYGON_DATA[n];
+      const triCount = n - 2;
+      const diagCount = n - 3;
+      const intSum = triCount * 180;
+      const intOne = intSum / n;
+      const extOne = 360 / n;
+
+      // 標題與色點
+      document.getElementById('active-color-dot').style.backgroundColor = poly.color;
+      document.getElementById('polygon-title-zh').textContent = poly.zh;
+      document.getElementById('polygon-title-zh').style.color = poly.color;
+      document.getElementById('polygon-title-en').textContent = `${poly.en} (n = ${n})`;
+
+      // 四格數據卡
+      document.getElementById('stat-triangles').textContent = `${triCount} 個`;
+      document.getElementById('stat-diagonals').textContent = `單頂點對角線：${diagCount} 條`;
+      document.getElementById('stat-interior-sum').textContent = `${intSum}°`;
+      document.getElementById('stat-interior-one').textContent = formatDeg(intOne);
+      document.getElementById('stat-interior-frac').textContent = `${triCount} × 180° ÷ ${n}`;
+      document.getElementById('stat-exterior-one').textContent = formatDeg(extOne);
+      document.getElementById('stat-supplement').textContent = `${formatDeg(intOne)} + ${formatDeg(extOne)} = 180°`;
+
+      // 畫布底部印刷數學分數線公式（重現 matheorems 核心公式）
+      const overlay = document.getElementById('canvas-formula-overlay');
+      if (state.mode === 'exterior') {
+        overlay.innerHTML = `
+          <span>外角 θ<sub>外</sub> = </span>
+          <span class="math-frac"><span>360°</span><span>n</span></span>
+          <span> = </span>
+          <span class="math-frac"><span>360°</span><span>${n}</span></span>
+          <span class="text-amber-300 font-bold ml-1">= ${formatDeg(extOne)}</span>
+        `;
+      } else {
+        overlay.innerHTML = `
+          <span>θ<sub>${n}</sub> = </span>
+          <span class="math-frac"><span>(n − 2) · 180°</span><span>n</span></span>
+          <span> = </span>
+          <span class="math-frac"><span>(${n} − 2) × 180°</span><span>${n}</span></span>
+          <span class="text-cyan-300 font-bold ml-1">= ${formatDeg(intOne)}</span>
+        `;
+      }
+
+      // 右側詳細公式推導區
+      document.getElementById('formula-box-detail').innerHTML = `
+        <span>單一內角 = </span>
+        <span class="math-frac"><span>(${n} − 2) × 180°</span><span>${n}</span></span>
+        <span> = <strong class="text-cyan-300">${formatDeg(intOne)}</strong></span>
+        <span class="mx-2 text-slate-600">|</span>
+        <span>單一外角 = </span>
+        <span class="math-frac"><span>360°</span><span>${n}</span></span>
+        <span> = <strong class="text-amber-300">${formatDeg(extOne)}</strong></span>
+      `;
+
+      // 極限提示語動態微調
+      const limitHint = document.getElementById('limit-hint');
+      if (n >= 16) {
+        limitHint.innerHTML = `🚀 <strong class="text-cyan-300">高邊數極限觀察（n = ${n}）：</strong>此時單一內角已達 <strong>${formatDeg(intOne)}</strong>（非常接近平角 180°），外角僅剩 <strong>${formatDeg(extOne)}</strong>，肉眼已極為接近正圓！`;
+      } else {
+        limitHint.innerHTML = `💡 <strong>規律提示：</strong>每增加 1 條邊，內角總和增加 180°；繞行一圈經過 <strong>${n} 個頂點（敲擊 ${n} 下）</strong>，當 n 越大，單一內角越逼近 180°。`;
+      }
+
+      updateSubcontrolsUI();
+    }
+
+    function setPitchMode(mode) {
+      state.pitchMode = mode;
+      renderLegend();
+      if (state.audioEnabled) {
+        playPolygonNote(state.selectedN, true);
+      }
+    }
+
+    function setTimbre(timbre) {
+      state.timbre = timbre;
+      if (state.audioEnabled) {
+        playPolygonNote(state.selectedN, true);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. 全螢幕投影控制與教師彩蛋（密碼：lkjh）
+     * =========================================================================
+     */
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function openTeacherAuthModal() {
+      const modal = document.getElementById('teacher-auth-modal');
+      const input = document.getElementById('teacher-pass-input');
+      const err = document.getElementById('teacher-auth-error');
+      err.classList.add('hidden');
+      input.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeTeacherAuthModal() {
+      const modal = document.getElementById('teacher-auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function verifyTeacherPass() {
+      const val = document.getElementById('teacher-pass-input').value.trim().toLowerCase();
+      if (val === 'lkjh') {
+        closeTeacherAuthModal();
+        openTeacherDashboard();
+      } else {
+        document.getElementById('teacher-auth-error').classList.remove('hidden');
+      }
+    }
+
+    function openTeacherDashboard() {
+      const modal = document.getElementById('teacher-dashboard-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderQuizQuestion();
+    }
+
+    function closeTeacherDashboard() {
+      const modal = document.getElementById('teacher-dashboard-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function teacherJump(mode, n, showAllFlag) {
+      if (n > 16 && state.maxN < 24) {
+        document.getElementById('extend-24-toggle').checked = true;
+        toggleExtend24(true);
+      }
+      setMode(mode);
+      state.showAll = showAllFlag;
+      selectN(n);
+      closeTeacherDashboard();
+    }
+
+    function renderQuizQuestion() {
+      const item = QUIZ_BANK[state.quizIndex % QUIZ_BANK.length];
+      document.getElementById('quiz-q-title').textContent = `Q${(state.quizIndex % QUIZ_BANK.length) + 1}. ${item.q}`;
+      const optBox = document.getElementById('quiz-options');
+      const expBox = document.getElementById('quiz-explanation');
+      expBox.classList.add('hidden');
+      expBox.textContent = item.exp;
+      optBox.innerHTML = '';
+
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left text-xs sm:text-sm text-slate-200 transition';
+        btn.textContent = optText;
+        btn.onclick = () => {
+          expBox.classList.remove('hidden');
+          Array.from(optBox.children).forEach((child, cIdx) => {
+            if (cIdx === item.ansIdx) {
+              child.className = 'p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400 text-left text-xs sm:text-sm text-emerald-200 font-bold';
+            } else if (cIdx === idx) {
+              child.className = 'p-2.5 rounded-xl bg-rose-500/20 border border-rose-400 text-left text-xs sm:text-sm text-rose-200';
+            }
+          });
+        };
+        optBox.appendChild(btn);
+      });
+    }
+
+    function nextQuizQuestion() {
+      state.quizIndex = (state.quizIndex + 1) % QUIZ_BANK.length;
+      renderQuizQuestion();
+    }
+
+    /**
+     * =========================================================================
+     * 9. 初始化啟動
+     * =========================================================================
+     */
+    window.onload = function () {
+      updateEnsembleUI();
+      renderLegend();
+      updateMathDashboard();
+      setSpeed(1.0);
+      resizeCanvas();
+      requestAnimationFrame(animationLoop);
+    };
+  </script>
+</body>
+</html>
